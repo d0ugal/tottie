@@ -6,6 +6,8 @@ Ported from tomglenn/idx-ai (MIT). Each glyph is 3x5 pixels encoded as
 
 from __future__ import annotations
 
+import unicodedata
+
 from PIL import Image
 
 SIZE = 64
@@ -62,7 +64,29 @@ GLYPHS: dict[str, list[int]] = {
     "&": [0b110, 0b110, 0b011, 0b101, 0b011],
     "+": [0b000, 0b010, 0b111, 0b010, 0b000],
     "/": [0b001, 0b001, 0b010, 0b100, 0b100],
+    "(": [0b001, 0b010, 0b010, 0b010, 0b001],
+    ")": [0b100, 0b010, 0b010, 0b010, 0b100],
+    ",": [0b000, 0b000, 0b000, 0b010, 0b100],
+    "#": [0b101, 0b111, 0b101, 0b111, 0b101],
 }
+
+# Characters that do not decompose into one that has a glyph
+_SUBSTITUTES = str.maketrans(
+    {
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u2010": "-",
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2026": "...",
+        "\u00d8": "O",
+        "\u0141": "L",
+        "\u00c6": "AE",
+        "\u0152": "OE",
+        "[": "(",
+        "]": ")",
+    }
+)
 
 MAX_TEXT_WIDTH = SIZE - 2 - 2  # 60px usable
 MAX_CHARS = MAX_TEXT_WIDTH // CHAR_ADVANCE  # 15 chars
@@ -71,6 +95,12 @@ PAGE_CHARS = MAX_CHARS
 
 START_X = 2
 START_Y = 2
+
+
+def _prepare(text: str) -> str:
+    """Upper-case text and replace what has no glyph with the nearest that does."""
+    decomposed = unicodedata.normalize("NFKD", text.upper().translate(_SUBSTITUTES))
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 
 def _text_width(text: str) -> int:
@@ -84,8 +114,7 @@ def apply_corner_char(img: Image.Image, char: str, scale: int = 2) -> Image.Imag
 
     Each glyph pixel is rendered as a scalexscale block (default 2x2).
     """
-    lookup = char.upper() if char.isalpha() else char
-    rows = GLYPHS.get(lookup)
+    rows = GLYPHS.get(_prepare(char))
     if not rows:
         return img
 
@@ -134,8 +163,8 @@ def apply_now_playing_overlay(
 
     position is "top" (default) or "bottom".
     """
-    track_str = track.upper()[:MAX_CHARS]
-    artist_str = artist.upper()[:MAX_CHARS]
+    track_str = _prepare(track)[:MAX_CHARS]
+    artist_str = _prepare(artist)[:MAX_CHARS]
 
     if not track_str and not artist_str:
         return img
@@ -201,8 +230,8 @@ def render_now_playing_frames(
     position is "top" (default) or "bottom"; dim and position are forwarded to
     apply_now_playing_overlay.
     """
-    track_upper = track.upper()[:MAX_INPUT_CHARS]
-    artist_upper = artist.upper()[:MAX_INPUT_CHARS]
+    track_upper = _prepare(track)[:MAX_INPUT_CHARS]
+    artist_upper = _prepare(artist)[:MAX_INPUT_CHARS]
 
     def _pages(text: str) -> list[str]:
         if not text:

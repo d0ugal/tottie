@@ -140,3 +140,31 @@ def test_apply_corner_char_empty_skips():
     img = _black()
     result = apply_corner_char(img, "")
     assert result is img
+
+
+def _overlay(track: str) -> bytes:
+    return apply_now_playing_overlay(_black(), track, "").tobytes()
+
+
+def test_accented_text_uses_plain_letters():
+    for text, same in {
+        "Beyoncé": "BEYONCE",
+        "Björk": "BJORK",
+        "Sigur Rós": "SIGUR ROS",
+        "Mø": "MO",
+        "Don\u2019t": "DON'T",
+        "Live \u2013 2020": "LIVE - 2020",
+        "Cafe\u0301": "CAFE",
+    }.items():
+        assert _overlay(text) == _overlay(same), text
+
+
+def test_common_title_punctuation_is_drawn():
+    """Titles such as "Song (feat. Someone)" had gaps for the brackets."""
+    for char in "(),#":
+        assert _overlay(f"A{char}A") != _overlay("A A"), char
+
+
+def test_accented_corner_char():
+    img = apply_corner_char(_black(), "é")
+    assert img.tobytes() == apply_corner_char(_black(), "E").tobytes()
