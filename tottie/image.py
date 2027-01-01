@@ -33,6 +33,9 @@ def crop_and_resize(
       "bottom_right" — bottom-right corner
     """
     if fit == "contain":
+        # bg is a colour, which a greyscale or palette image cannot hold
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGB")
         w, h = img.size
         scale = min(size / w, size / h)
         new_w = max(1, round(w * scale))

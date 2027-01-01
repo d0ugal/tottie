@@ -107,3 +107,11 @@ def test_to_rgb565_white():
     data = to_rgb565(img)
     value = struct.unpack_from(">H", data, 0)[0]
     assert value == 0xFFFF
+
+
+def test_contain_greyscale_and_palette_images():
+    """Album art and saved PNGs are often not RGB."""
+    for mode in ("L", "P", "1", "LA"):
+        result = crop_and_resize(Image.new(mode, (128, 64)), fit="contain", bg=(9, 8, 7))
+        assert result.size == (64, 64)
+        assert result.convert("RGB").getpixel((0, 0)) == (9, 8, 7), mode
