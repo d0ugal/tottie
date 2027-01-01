@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/d0ugal/tottie/compare/v0.6.0...v0.7.0) (2027-01-01)
+
+
+### Features
+
+* draw accented letters and more punctuation ([068d77d](https://github.com/d0ugal/tottie/commit/068d77d8bc856b90a5368ec39bd2c0c2de340683))
+
+
+### Bug Fixes
+
+* letterbox greyscale and palette images ([c98a6e9](https://github.com/d0ugal/tottie/commit/c98a6e950bf316b54007850a41dd4310e29f4ef0))
+
 ## [0.6.0](https://github.com/d0ugal/tottie/compare/v0.5.0...v0.6.0) (2026-05-17)
 
 
